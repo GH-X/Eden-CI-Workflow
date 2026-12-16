@@ -6077,7 +6077,7 @@ index b8e0465386..2b1bbd82ef 100644
                 <verstretch>0</verstretch>
                </sizepolicy>
 diff --git a/src/yuzu/configuration/configure_per_game_addons.cpp b/src/yuzu/configuration/configure_per_game_addons.cpp
-index 5996d04cde..e1c49535fc 100644
+index 5996d04cde..c5b5388d8c 100644
 --- a/src/yuzu/configuration/configure_per_game_addons.cpp
 +++ b/src/yuzu/configuration/configure_per_game_addons.cpp
 @@ -14,19 +14,15 @@
@@ -6131,7 +6131,7 @@ index 5996d04cde..e1c49535fc 100644
  }
  
  ConfigurePerGameAddons::~ConfigurePerGameAddons() = default;
-@@ -140,10 +130,6 @@ void ConfigurePerGameAddons::SetTitleId(u64 id) {
+@@ -140,184 +130,6 @@ void ConfigurePerGameAddons::SetTitleId(u64 id) {
      this->title_id = id;
  }
  
@@ -6139,13 +6139,37 @@ index 5996d04cde..e1c49535fc 100644
 -    ShowModInstallResult(CopyMods(mods, names));
 -}
 -
- QStringList ConfigurePerGameAddons::CopyMods(const QStringList& mods, const QStringList& names) {
-     QStringList failed;
-     for (qsizetype i = 0; i < mods.size(); ++i) {
-@@ -175,149 +161,6 @@ void ConfigurePerGameAddons::ShowModInstallResult(const QStringList& failed) {
-     }
- }
- 
+-QStringList ConfigurePerGameAddons::CopyMods(const QStringList& mods, const QStringList& names) {
+-    QStringList failed;
+-    for (qsizetype i = 0; i < mods.size(); ++i) {
+-        const QString name = names.value(i);
+-        if (FrontendCommon::InstallMod(mods[i].toStdString(), title_id, true,
+-                                       name.toStdString()) == FrontendCommon::Failed) {
+-            failed << (name.isEmpty() ? QFileInfo(mods[i]).baseName() : name);
+-        }
+-    }
+-    return failed;
+-}
+-
+-void ConfigurePerGameAddons::ShowModInstallResult(const QStringList& failed) {
+-    // Some mods may have installed even if others failed
+-    item_model->removeRows(0, item_model->rowCount());
+-    list_items.clear();
+-    LoadConfiguration();
+-
+-    UISettings::values.is_game_list_reload_pending.exchange(true);
+-
+-    if (failed.empty()) {
+-        QtCommon::Frontend::Information(tr("Mod Install Succeeded"),
+-                                        tr("Successfully installed all mods."));
+-    } else {
+-        QtCommon::Frontend::Critical(
+-            tr("Mod Install Failed"),
+-            tr("Failed to install the following mods:\n\t%1\nCheck the log for details.")
+-                .arg(failed.join(QStringLiteral("\n\t"))));
+-    }
+-}
+-
 -void ConfigurePerGameAddons::InstallModPath(const QString& path, const QString& fallbackName) {
 -    const auto mods = QtCommon::Mod::GetModFolders(path, fallbackName);
 -
@@ -6292,7 +6316,7 @@ index 5996d04cde..e1c49535fc 100644
  void ConfigurePerGameAddons::changeEvent(QEvent* event) {
      if (event->type() == QEvent::LanguageChange) {
          RetranslateUI();
-@@ -363,12 +206,8 @@ void ConfigurePerGameAddons::LoadConfiguration() {
+@@ -363,12 +175,8 @@ void ConfigurePerGameAddons::LoadConfiguration() {
                                          patch.source == FileSys::PatchSource::External &&
                                          patch.numeric_version != 0;
  
@@ -6306,7 +6330,7 @@ index 5996d04cde..e1c49535fc 100644
  
          bool patch_disabled = false;
 diff --git a/src/yuzu/configuration/configure_per_game_addons.h b/src/yuzu/configuration/configure_per_game_addons.h
-index 6e637c8db8..9a5113c139 100644
+index 6e637c8db8..a722456cfe 100644
 --- a/src/yuzu/configuration/configure_per_game_addons.h
 +++ b/src/yuzu/configuration/configure_per_game_addons.h
 @@ -44,18 +44,6 @@ public:
@@ -6328,6 +6352,16 @@ index 6e637c8db8..9a5113c139 100644
  private:
      void changeEvent(QEvent* event) override;
      void RetranslateUI();
+@@ -63,9 +51,6 @@ private:
+     void LoadConfiguration();
+     void OnItemChanged(QStandardItem* item);
+ 
+-    QStringList CopyMods(const QStringList& mods, const QStringList& names);
+-    void ShowModInstallResult(const QStringList& failed);
+-
+     std::unique_ptr<Ui::ConfigurePerGameAddons> ui;
+     FileSys::VirtualFile file;
+     u64 title_id;
 diff --git a/src/yuzu/configuration/configure_per_game_addons.ui b/src/yuzu/configuration/configure_per_game_addons.ui
 index 632f9d422b..f9cf6f2c31 100644
 --- a/src/yuzu/configuration/configure_per_game_addons.ui
