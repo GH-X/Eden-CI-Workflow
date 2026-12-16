@@ -2054,7 +2054,7 @@ index a824f59cbe..0af5b1b314 100644
          if constexpr (!can_async_check) {
              TryReleasePendingFences<false>();
 diff --git a/src/video_core/gpu.cpp b/src/video_core/gpu.cpp
-index 461845ef77..19f232c7ae 100644
+index 461845ef77..8469f72e1a 100644
 --- a/src/video_core/gpu.cpp
 +++ b/src/video_core/gpu.cpp
 @@ -38,19 +38,6 @@ import common.frontend;
@@ -2083,7 +2083,7 @@ index 461845ef77..19f232c7ae 100644
      [[nodiscard]] u64 GetTicks() const {
 -        const u64 gpu_tick = system.GPUTicks();
 -        return gpu_tick / GpuClockMultiplier(Settings::values.gpu_clock.GetValue());
-+        return system.CoreTiming().GetGPUTicks();
++        return system.GPUTicks();
      }
  
      void RendererFrameEndNotify() {
