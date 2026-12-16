@@ -6306,28 +6306,26 @@ index 5996d04cde..e1c49535fc 100644
  
          bool patch_disabled = false;
 diff --git a/src/yuzu/configuration/configure_per_game_addons.h b/src/yuzu/configuration/configure_per_game_addons.h
-index 6e637c8db8..4711262219 100644
+index 6e637c8db8..7031e38290 100644
 --- a/src/yuzu/configuration/configure_per_game_addons.h
 +++ b/src/yuzu/configuration/configure_per_game_addons.h
-@@ -56,6 +56,18 @@ public slots:
- protected:
-     void showContextMenu(const QPoint& pos);
+@@ -44,14 +44,8 @@ public:
  
-+public slots:
-+    void InstallMods(const QStringList& mods);
-+    void InstallModPath(const QString& path, const QString& fallbackName = {});
-+
-+    void InstallModFolder();
-+    void InstallModZip();
-+
-+    void AddonDeleteRequested(QList<QModelIndex> selected);
-+
+     void SetTitleId(u64 id);
+ 
+-public slots:
+-    void InstallMods(const QStringList& mods, const QStringList& names = {});
+-    void InstallModPath(const QString& path, const QString& fallbackName = {});
+-
+-    void InstallModFolder();
+-    void InstallModZip();
+-
+-    void AddonDeleteRequested(QList<QModelIndex> selected);
 +protected:
 +    void showContextMenu(const QPoint& pos);
-+
- private:
-     void changeEvent(QEvent* event) override;
-     void RetranslateUI();
+ 
+ protected:
+     void showContextMenu(const QPoint& pos);
 diff --git a/src/yuzu/configuration/configure_per_game_addons.ui b/src/yuzu/configuration/configure_per_game_addons.ui
 index 632f9d422b..f9cf6f2c31 100644
 --- a/src/yuzu/configuration/configure_per_game_addons.ui
