@@ -1,12 +1,3 @@
-diff --git a/dist/post_presets/Clear.fxp b/dist/post_presets/Clear.fxp
-new file mode 100644
-index 0000000000..ce1cf7ef1e
---- /dev/null
-+++ b/dist/post_presets/Clear.fxp
-@@ -0,0 +1,3 @@
-+name=清晰
-+description=恢复细节。
-+chain=Sharpen.fx|Sharpen|Amount=1.5/0/0/0
 diff --git a/src/common/settings/settings.cpp b/src/common/settings/settings.cpp
 index e60919949b..d36c11275e 100644
 --- a/src/common/settings/settings.cpp
@@ -2128,19 +2119,18 @@ index 066fe07df1..9fe1b1539a 100644
          window_adapt = MakeMmpx(device);
          break;
 diff --git a/src/video_core/renderer_opengl/gl_texture_cache.cpp b/src/video_core/renderer_opengl/gl_texture_cache.cpp
-index 8818770822..842b282412 100644
+index 8818770822..988ecd2943 100644
 --- a/src/video_core/renderer_opengl/gl_texture_cache.cpp
 +++ b/src/video_core/renderer_opengl/gl_texture_cache.cpp
-@@ -403,6 +403,9 @@ OGLTexture MakeImage(const VideoCommon::ImageInfo& info, GLenum gl_internal_form
-     case GL_TEXTURE_BUFFER:
-         ASSERT(false);
-         break;
+@@ -455,6 +455,8 @@ OGLTexture MakeImage(const VideoCommon::ImageInfo& info, GLenum gl_internal_form
+         return is_srgb ? GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT1_EXT : GL_COMPRESSED_RGBA_S3TC_DXT1_EXT;
+     case Settings::AstcRecompression::Bc3:
+         return is_srgb ? GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT : GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
 +    case Settings::AstcRecompression::Bc7:
 +        return is_srgb ? GL_COMPRESSED_SRGB_ALPHA_BPTC_UNORM : GL_COMPRESSED_RGBA_BPTC_UNORM;
-+        break;
      default:
-         ASSERT_MSG(false, "Invalid target={:#x}", target);
-         break;
+         return is_srgb ? GL_SRGB8_ALPHA8 : GL_RGBA8;
+     }
 diff --git a/src/video_core/renderer_vulkan/maxwell_to_vk.cpp b/src/video_core/renderer_vulkan/maxwell_to_vk.cpp
 index 7ec92eae67..8bdc6a63f6 100644
 --- a/src/video_core/renderer_vulkan/maxwell_to_vk.cpp
