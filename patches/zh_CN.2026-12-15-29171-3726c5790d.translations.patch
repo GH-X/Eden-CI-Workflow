@@ -14396,7 +14396,7 @@ index 29aea52fc2..20af79dc66 100644
  {
      pass
 diff --git a/src/qt_common/config/shared_translation.cpp b/src/qt_common/config/shared_translation.cpp
-index 7099ec4614..106402ba6b 100644
+index 7099ec4614..3c8914bb97 100644
 --- a/src/qt_common/config/shared_translation.cpp
 +++ b/src/qt_common/config/shared_translation.cpp
 @@ -6,13 +6,17 @@
@@ -14503,7 +14503,7 @@ index 7099ec4614..106402ba6b 100644
 +    INSERT(Settings, cabinet_applet_mode,
 +           tr("Amiibo 编辑"), QString());
 +    INSERT(Settings, controller_applet_mode,
-+           tr("控制器设置"), QString());
++           tr("控制器设置"),
 +           tr("游戏如何获取玩家：「新式控制台」和「手持控制台」会自动分配玩家;\n"
 +              "「自定义前端」和「真实小程序」会显示控制器小程序;\n"
 +              "「已禁用」使用在每个玩家标签中设置的玩家。"));
@@ -16418,7 +16418,7 @@ index c356730628..d9c961bbb5 100644
  
      return fs::path{};
 diff --git a/src/qt_common/util/game.cpp b/src/qt_common/util/game.cpp
-index d977c60997..1a7fab406a 100644
+index d977c60997..bf4a5cf162 100644
 --- a/src/qt_common/util/game.cpp
 +++ b/src/qt_common/util/game.cpp
 @@ -3,6 +3,8 @@
@@ -16438,7 +16438,7 @@ index d977c60997..1a7fab406a 100644
 +//#include "common/fs/file.h"
  #else
  #include <fstream>
-+//#include "fmt/ostream.h"
++#include "fmt/ostream.h"
  #endif
  
  import common.fs;
