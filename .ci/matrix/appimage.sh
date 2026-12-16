@@ -18,9 +18,9 @@ legacy=$(arch ubuntu-latest legacy)
 steam=$(arch ubuntu-latest steamdeck)
 ally=$(arch ubuntu-latest rog-ally)
 
-arches="[$amd, $arm"
+arches="[$amd, $arm, $legacy"
 if use_extra; then
-	arches="$arches, $legacy, $steam, $ally"
+	arches="$arches, $steam, $ally"
 fi
 arches="$arches]"
 
@@ -36,15 +36,14 @@ compiler() {
 }
 
 gcc=$(compiler gcc standard)
+clang=$(compiler clang standard)
 pgo=$(compiler clang pgo)
 
-compilers="[$gcc"
-
 if use_extra; then
-	compilers="$compilers, $pgo"
+	compilers="[$gcc, $pgo]"
+else
+	compilers="[$clang]"
 fi
-
-compilers="$compilers]"
 
 echo "Compilers: $compilers"
 echo "compiler=${compilers}" >>"$GITHUB_OUTPUT"

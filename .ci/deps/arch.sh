@@ -7,7 +7,7 @@ EXTRA_PACKAGES="https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImage
 
 echo "Installing build dependencies..."
 echo "---------------------------------------------------------------"
-pacman -Syu --noconfirm --overwrite "*" \
+set -- \
 	base-devel \
 	boost-libs \
 	boost \
@@ -17,7 +17,6 @@ pacman -Syu --noconfirm --overwrite "*" \
 	curl \
 	enet \
 	ffnvcodec-headers \
-	fmt \
 	gamemode \
 	git \
 	glslang \
@@ -32,11 +31,8 @@ pacman -Syu --noconfirm --overwrite "*" \
 	lld \
 	llvm \
     lxqt-qtplugin \
-	mbedtls \
-	mold \
 	nasm \
 	ninja \
-	nlohmann-json \
 	patchelf \
 	pulseaudio \
 	pulseaudio-alsa \
@@ -45,7 +41,6 @@ pacman -Syu --noconfirm --overwrite "*" \
 	qt6-tools \
 	qt6-charts \
 	spirv-headers \
-	spirv-tools \
 	strace \
 	unzip \
 	vulkan-headers \
@@ -62,14 +57,30 @@ pacman -Syu --noconfirm --overwrite "*" \
 	zsync
 
 if [ "$(uname -m)" = 'x86_64' ]; then
-	pacman -Syu --noconfirm --overwrite "*" haskell-gnutls svt-av1
+	set -- "$@" haskell-gnutls svt-av1
+fi
+
+# pacman moment
+for _ in 1 2 3; do
+	if pacman -Syu --noconfirm --overwrite "*" "$@"; then break; fi
+done
+
+# GCC 16.2.1 is somehow still not in the ALARM repos
+# so use a manually compiled version instead
+if [ "$TARGET" = "aarch64" ]; then
+	mkdir -p pkg
+	wget https://github.com/crueter-ci/gcc/releases/download/16.2.1/gcc-packages.tar.zst
+	tar xf gcc-packages.tar.zst -C pkg
+	pacman -U --noconfirm pkg/*.pkg.*
+
+	rm -rf pkg gcc-packages.tar.zst
 fi
 
 echo "Installing debloated packages..."
 echo "---------------------------------------------------------------"
 wget --retry-connrefused --tries=30 "$EXTRA_PACKAGES"
 chmod +x get-debloated-pkgs.sh
-./get-debloated-pkgs.sh --add-mesa qt6-base-mini libxml2-mini opus-nano intel-media-driver
+./get-debloated-pkgs.sh --add-mesa qt6-base-mini libxml2-mini opus-mini
 
 echo "All done!"
 echo "---------------------------------------------------------------"
